@@ -36,19 +36,18 @@ import matplotlib.pyplot as plt
 #  The head starts at rest in the neutral pose (all zeros).
 #  Between keyframes the head moves smoothly, exactly like the real robot.
 #
-#  SAMPLE DESIGN : "Happy" - two quick bounces with a side-to-side head tilt.
 #
-EMOTION = "Happy"
+EMOTION = "Curious"
 
 KEYFRAMES = [
 	# time    x     y     z    roll  pitch   yaw
 	#  (s)  (mm)  (mm)  (mm)  (deg)  (deg)  (deg)
-	[0.0,    0,    0,    0,     0,     0,     0],   # start: neutral pose
-	[0.3,    0,    0,    8,    10,   -10,     0],   # bounce up, tilt right, look up
-	[0.6,    0,    0,    0,   -10,    -5,     0],   # come down, tilt left
-	[0.9,    0,    0,    8,    10,   -10,     0],   # second bounce
-	[1.2,    0,    0,    0,   -10,    -5,     0],   # come down again
-	[1.6,    0,    0,    5,     0,    -8,     0],   # finish: head up, looking up
+	[0.0,    0,    0,    -7,     0,     10,      0],   # start: neutral pose
+	[0.9,    0,    0,    15,    0,      0,       5],   # bounce up, tilt right, look up
+	[1.3,    0,    0,    12,     7,     -6,     10],   # come down, tilt left
+	[1.6,    0,    0,    8,     14,     -10,    15],   # second bounce
+	[1.9,    0,    0,    4,     21,     -11,    20],   # come down again
+	   # finish: head up, looking up
 ]
 
 # =============================================================================
@@ -208,20 +207,21 @@ for a in ax:
 	a.grid(alpha=0.3)
 fig.tight_layout()
 fig.savefig(f"{EMOTION}.png", dpi=150)                      # saved next to this file
-plt.show()
+plt.show(block=False)
 
 # =============================================================================
 #  7. OPTIONAL : play your emotion on the real Reachy Mini
 # =============================================================================
 #  Remove the three quote marks above and below this block to use it.
-"""
+
 from reachy_mini import ReachyMini
 from reachy_mini.utils import create_head_pose
 
-with ReachyMini() as mini:
-	for k in range(1, len(KEY)):
-		t, x, y, z, roll, pitch, yaw = KEY[k]
-		target = create_head_pose(x=x, y=y, z=z, roll=roll, pitch=pitch, yaw=yaw,
-								  mm=True, degrees=True)
-		mini.goto_target(head=target, duration=t - KEY[k - 1, 0], method="minjerk")
-"""
+with ReachyMini(media_backend="no_media") as mini:
+	print(f"Connected to {mini.host}:{mini.port}")
+	while True:
+		for k in range(1, len(KEY)):
+			t, x, y, z, roll, pitch, yaw = KEY[k]
+			target = create_head_pose(x=x, y=y, z=z, roll=roll, pitch=pitch, yaw=yaw, mm=True, degrees=True)
+			antenna = np.array([0, 0])
+			mini.goto_target(head=target, antennas=antenna, duration=t - KEY[k - 1, 0], method="linear")
