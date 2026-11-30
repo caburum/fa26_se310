@@ -207,7 +207,7 @@ for a in ax:
 	a.grid(alpha=0.3)
 fig.tight_layout()
 fig.savefig(f"{EMOTION}.png", dpi=150)                      # saved next to this file
-plt.show(block=False)
+plt.show()
 
 # =============================================================================
 #  7. OPTIONAL : play your emotion on the real Reachy Mini
