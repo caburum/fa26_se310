@@ -42,12 +42,11 @@ EMOTION = "Curious"
 KEYFRAMES = [
 	# time    x     y     z    roll  pitch   yaw
 	#  (s)  (mm)  (mm)  (mm)  (deg)  (deg)  (deg)
-	[0.0,    0,    0,    -7,     0,     10,      0],   # start: neutral pose
-	[0.9,    0,    0,    15,    0,      0,       5],   # bounce up, tilt right, look up
-	[1.3,    0,    0,    12,     7,     -6,     10],   # come down, tilt left
-	[1.6,    0,    0,    8,     14,     -10,    15],   # second bounce
-	[1.9,    0,    0,    4,     21,     -11,    20],   # come down again
-	   # finish: head up, looking up
+	[0.0,    0,    0,    -7,     0,     10,      0],   # start:
+	[0.9,    0,    0,    15,    0,      0,       5],   # bounce up, turn left
+	[1.3,    0,    0,    12,     7,     -6,     10],   # come down a bit look up and keep turning
+	[1.6,    0,    0,    8,     14,     -10,    15],   # continue previous motion
+	[1.9,    0,    0,    4,     21,     -11,    20],   # continue previous motion
 ]
 
 # =============================================================================
