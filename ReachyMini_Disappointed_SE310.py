@@ -21,8 +21,6 @@
    yaw   (about z) :  + turns to its LEFT
 
  NOT CHECKED: the head cover touching the body.  Keep your motions moderate.
-
- WHAT YOU HAVE TO EDIT:  only the block marked  "1. YOUR DESIGN".
 ===============================================================================
 """
 
@@ -37,16 +35,17 @@ import matplotlib.pyplot as plt
 #  Between keyframes the head moves smoothly, exactly like the real robot.
 #
 #
-EMOTION = "Curious"
+EMOTION = "Disappointed"
 
 KEYFRAMES = [
 	# time    x     y     z    roll  pitch   yaw
 	#  (s)  (mm)  (mm)  (mm)  (deg)  (deg)  (deg)
-	[0.0,    0,    0,    -7,     0,     10,      0],   # start:
-	[0.9,    0,    0,    15,    0,      0,       5],   # bounce up, turn left
-	[1.3,    0,    0,    12,     7,     -6,     10],   # come down a bit look up and keep turning
-	[1.6,    0,    0,    8,     14,     -10,    15],   # continue previous motion
-	[1.9,    0,    0,    4,     21,     -11,    20],   # continue previous motion
+	[0.0,    0,    0,    0,     0,     0,     0], # start:
+	[1.0,    0,    0,  -10,     0,    10,     5], # head down
+	[2.0,    0,    0,  -10,     0,    10,    15], # left slow
+	[3.0,    0,    0,  -10,     0,    10,   -15], # right slow
+	[3.5,    0,    0,  -10,     0,    10,    15], # left fast
+	[4.0,    0,    0,  -10,     0,    10,   -15], # right fast
 ]
 
 # =============================================================================
@@ -99,7 +98,6 @@ UP = np.array([0.0, 0.0, 1.0])                  # unit vector: up
 KEY  = np.array(KEYFRAMES, dtype=float)         # table of keyframes as numbers
 time = np.arange(0.0, KEY[-1, 0] + DT, DT)      # all time steps, start to end
 
-
 def head_pose(t):
 	"""Return the head pose [x, y, z, roll, pitch, yaw] at time t."""
 	k = np.searchsorted(KEY[:, 0], t, side="right") - 1     # which move are we in?
@@ -108,7 +106,6 @@ def head_pose(t):
 	s = min((t - t0) / (t1 - t0), 1.0)                      # fraction of the time used, 0..1
 	s = 10*s**3 - 15*s**4 + 6*s**5                          # smooth start and stop (min-jerk)
 	return KEY[k, 1:] + s * (KEY[k + 1, 1:] - KEY[k, 1:])   # blend the two keyframes
-
 
 def rotation(roll, pitch, yaw):
 	"""Rotation matrix of the head (same convention as the Reachy Mini SDK)."""
@@ -144,7 +141,6 @@ def leg_angle(i, pose):
 	if abs(K) > biggest:                                  # no solution: the rod cannot reach
 		return np.nan
 	return np.degrees(np.arctan2(d_v, d_h) - np.arccos(K / biggest))   # arm angle a
-
 
 pose  = np.array([head_pose(t) for t in time])                          # head pose, every step
 angle = np.array([[leg_angle(i, p) for i in range(6)] for p in pose])   # 6 arm angles, every step
@@ -215,12 +211,14 @@ plt.show()
 
 from reachy_mini import ReachyMini
 from reachy_mini.utils import create_head_pose
+from time import sleep
 
 with ReachyMini(media_backend="no_media") as mini:
 	print(f"Connected to {mini.host}:{mini.port}")
 	while True:
-		for k in range(1, len(KEY)):
+		for k in range(0, len(KEY)):
 			t, x, y, z, roll, pitch, yaw = KEY[k]
 			target = create_head_pose(x=x, y=y, z=z, roll=roll, pitch=pitch, yaw=yaw, mm=True, degrees=True)
-			antenna = np.array([0, 0])
-			mini.goto_target(head=target, antennas=antenna, duration=t - KEY[k - 1, 0], method="linear")
+			antenna = np.array([0, 0], dtype=float)
+			mini.goto_target(head=target, antennas=antenna, duration=(0.5 if k == 0 else (t - KEY[k - 1, 0])), method="linear")
+			if k == 0: sleep(0.5) # wait before starting again
